@@ -11,7 +11,7 @@ Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生
 ## 工作方式
 
 - libxposed API 101 模块，静态作用域仅 `com.google.android.apps.magicportrait`，无界面、不申请任何权限。
-- 不限制 SoC 厂商与 Android 版本（原模块仅限高通 `qcom` + SDK 37，本重写移除了这两项限制；minSdk 26 为 libxposed API 的最低要求）。
+- 不限制 SoC 厂商与 Android 版本（minSdk 26 为 libxposed API 的最低要求）。
 - Hook 目标应用的 `GenerateEffectNativeWrapper.generateCinematicEffect(...)`：两个 boolean 参数只要有一个为 `true`，就都改成 `false` 后调用原方法；都为 `false` 时原样放行。
 - 同时对调用方协程方法做 deoptimize，防止内联绕过 Hook。
 - Hook 安装失败（例如目标应用更新改名）时只记录警告日志，不影响目标应用运行。
