@@ -25,9 +25,8 @@ does not take effect. This module forces generation onto the CPU path.
    - the package name is `com.google.android.apps.magicportrait`.
 
    There is deliberately no SoC/hardware or Android-version restriction:
-   the original module limited itself to Qualcomm (`qcom`) devices on SDK
-   37, but any hardware whose GPU path is broken under a Pixel OS custom
-   ROM benefits from the fallback. (minSdk 26 is the libxposed API floor.)
+   any hardware whose GPU path is broken under a Pixel OS custom ROM
+   benefits from the fallback. (minSdk 26 is the libxposed API floor.)
    Otherwise it does nothing.
 3. On activation, the module hooks the target method
    `GenerateEffectNativeWrapper.generateCinematicEffect(request, string,
