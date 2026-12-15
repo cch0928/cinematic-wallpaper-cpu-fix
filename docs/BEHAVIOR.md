@@ -9,7 +9,7 @@ retained only where interoperability requires them.
 
 ## Purpose
 
-On a device running a Pixel OS custom ROM (Android 17), Google's
+On a device running a Pixel OS custom ROM, Google's
 cinematic wallpaper generation in `com.google.android.apps.magicportrait`
 cannot correctly use the GPU path, and the application's own CPU fallback
 does not take effect. This module forces generation onto the CPU path.
@@ -22,12 +22,12 @@ does not take effect. This module forces generation onto the CPU path.
 2. When a package becomes ready, the module activates only if all of the
    following hold:
    - it is the first package in the process;
-   - the package name is `com.google.android.apps.magicportrait`;
-   - the device reports SDK level exactly 37.
+   - the package name is `com.google.android.apps.magicportrait`.
 
-   There is deliberately no SoC/hardware restriction: the original module
-   limited itself to Qualcomm (`qcom`) devices, but any hardware whose GPU
-   path is broken under a Pixel OS custom ROM benefits from the fallback.
+   There is deliberately no SoC/hardware or Android-version restriction:
+   the original module limited itself to Qualcomm (`qcom`) devices on SDK
+   37, but any hardware whose GPU path is broken under a Pixel OS custom
+   ROM benefits from the fallback. (minSdk 26 is the libxposed API floor.)
    Otherwise it does nothing.
 3. On activation, the module hooks the target method
    `GenerateEffectNativeWrapper.generateCinematicEffect(request, string,

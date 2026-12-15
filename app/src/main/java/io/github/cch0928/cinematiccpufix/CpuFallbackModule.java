@@ -1,6 +1,5 @@
 package io.github.cch0928.cinematiccpufix;
 
-import android.os.Build;
 import android.util.Log;
 
 import java.lang.reflect.Method;
@@ -40,9 +39,6 @@ public final class CpuFallbackModule extends XposedModule {
                     + ".CinematicAssetGenerator$generate$2";
     private static final String CALLER_METHOD = "invokeSuspend";
 
-    /** Android 17, the only release this workaround is meant for. */
-    private static final int SUPPORTED_SDK = 37;
-
     @Override
     public void onPackageReady(PackageReadyParam param) {
         if (!param.isFirstPackage()) {
@@ -51,9 +47,9 @@ public final class CpuFallbackModule extends XposedModule {
         if (!TARGET_PACKAGE.equals(param.getPackageName())) {
             return;
         }
-        if (!isSupportedDevice()) {
-            return;
-        }
+        // No SoC or Android-version restriction: any device whose GPU path
+        // is broken under a Pixel OS custom ROM benefits from the CPU
+        // fallback, and a failed hook install is handled below.
         try {
             installHook(param.getClassLoader());
             log(Log.INFO, TAG, "CPU fallback hook installed for cinematic generation");
@@ -65,13 +61,6 @@ public final class CpuFallbackModule extends XposedModule {
         }
     }
 
-    private static boolean isSupportedDevice() {
-        // No SoC restriction: any hardware whose GPU path is broken under a
-        // Pixel OS custom ROM benefits from the CPU fallback. The SDK check
-        // stays because the workaround targets the Android 17 build of the
-        // target app.
-        return Build.VERSION.SDK_INT == SUPPORTED_SDK;
-    }
 
     private void installHook(ClassLoader classLoader) throws ReflectiveOperationException {
         Class<?> wrapper = Class.forName(WRAPPER_CLASS, false, classLoader);
