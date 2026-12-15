@@ -21,6 +21,10 @@ Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生
 
 需要支持 libxposed API 101 的框架（如 LSPosed 的对应版本）。安装 APK 后在框架中启用本模块，作用域保持默认的电影壁纸应用，重启目标应用即可。
 
+## 下载
+
+[GitHub Releases](https://github.com/cch0928/cinematic-wallpaper-cpu-fix/releases) 中的 APK 已用维护者的发布密钥签名，可直接安装；每个 Release 说明中附有 APK 与签名证书的 SHA-256，可自行核对。
+
 ## 构建
 
 需要 JDK 17+、Gradle 9.x 与 Android SDK（platform 37）：
@@ -29,7 +33,17 @@ Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生
 gradle :app:assembleRelease
 ```
 
-产物为未签名的 release APK，请用自己的密钥签名后安装。
+自行构建默认产物为未签名的 release APK（CI 产物亦然），需要用自己的密钥签名后才能安装。如需在构建时直接签名，通过环境变量（或同名 Gradle 属性 `releaseStoreFile` 等）提供密钥信息：
+
+```sh
+RELEASE_STORE_FILE=/path/to/release.keystore \
+RELEASE_STORE_PASSWORD=... \
+RELEASE_KEY_ALIAS=... \
+RELEASE_KEY_PASSWORD=... \
+gradle :app:assembleRelease
+```
+
+注意：自行签名的 APK 与官方 Release 的签名不同，无法覆盖升级官方版，反之亦然。
 
 ## 说明
 
