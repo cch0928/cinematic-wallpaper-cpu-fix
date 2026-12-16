@@ -37,10 +37,10 @@ Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生
 
 ## 构建
 
-需要 JDK 17+、Gradle 9.x 与 Android SDK（platform 37）：
+需要 JDK 17+ 与 Android SDK（platform 37），Gradle 由仓库自带的 Wrapper 提供（9.9.4）：
 
 ```sh
-gradle :app:assembleRelease
+./gradlew :app:assembleRelease
 ```
 
 自行构建默认产物为未签名的 release APK（CI 产物亦然），需要用自己的密钥签名后才能安装。如需在构建时直接签名，通过环境变量（或同名 Gradle 属性 `releaseStoreFile` 等）提供密钥信息：
@@ -50,7 +50,7 @@ RELEASE_STORE_FILE=/path/to/release.keystore \
 RELEASE_STORE_PASSWORD=... \
 RELEASE_KEY_ALIAS=... \
 RELEASE_KEY_PASSWORD=... \
-gradle :app:assembleRelease
+./gradlew :app:assembleRelease
 ```
 
 注意：自行签名的 APK 与官方 Release 的签名不同，无法覆盖升级官方版，反之亦然。
