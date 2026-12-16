@@ -8,6 +8,39 @@ Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生
 
 代价是生成速度变慢、更耗电发热，这是 CPU 生成的固有取舍。
 
+## 故障现象与根因
+
+在受影响的设备上，打开电影壁纸编辑页或重新生成壁纸时，应用会间歇性闪退，壁纸服务随后自动重启。系统记录（`dumpsys activity exit-info`）显示为 `APP CRASH(NATIVE)`，退出状态 `status=11`（SIGSEGV）。
+
+**触发条件**：实测只有主体明显、前后景分层清晰的图片会触发；没有明显分层的图片（如纯风景、纹理、渐变）始终正常。这是使用者的观察，不是代码层面的证明。
+
+**关键日志**（节选，中间省略了无关行）：
+
+```
+tflite : Created TensorFlow Lite delegate for GPU.
+tflite : Replacing 317 out of 317 node(s) with delegate (TfLiteGpuDelegate) node, yielding 1 partitions for subgraph 0.
+tflite : Replacing 659 out of 659 node(s) with delegate (TfLiteGpuDelegate) node, yielding 1 partitions for subgraph 0.
+native : TfLiteGpuDelegate Prepare: No shader implementation for split
+native : Node number 659 (TfLiteGpuDelegate) failed to prepare.
+libc   : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR) in tid 17817 (tflite_engine), pid 16986 (s.magicportrait)
+```
+
+崩溃堆栈的 `#00` 到 `#10` 都在 `libeffects_generator_wrapper_jni.so`（位于 `/system_ext/priv-app/MagicPortraitWallpapers`），线程名为 `tflite_engine`。
+
+**分析**（以下为推断）：
+
+1. 第二个模型（659 个节点）交给 GPU delegate 时，目标设备的 GPU 缺少 `split` 算子的实现，delegate 准备失败。
+2. 失败后 native 代码继续使用无效指针，直接触发 SIGSEGV，而不是抛出 Java 异常。这也解释了为什么应用自带的 CPU 降级逻辑没有机会生效：进程在 native 层就已经崩溃。
+3. 该应用面向 Pixel Tensor 设计（日志中还有 `darwinn/edgetpu_device_allocator` 的报错），在非 Tensor 硬件上不具备相同的 GPU/TPU 条件。
+
+本模块在 Java 层把两个硬件加速开关置为 `false`，使 native 代码直接走 CPU（XNNPACK）路径，从而不会进入失败的 GPU delegate 流程。
+
+**测试环境**：Redmi myron（骁龙 8 Elite），PixelOS 17，构建 `OS4.0.6.0.XPMCNXM`。
+
+## 适用范围
+
+本模块不限制 SoC 与 Android 版本。**请不要安装在真正的 Pixel（Tensor）设备上**：那里 GPU/TPU 路径本来可用，强制走 CPU 只会让生成更慢、更耗电。
+
 ## 工作方式
 
 - libxposed API 101 模块，静态作用域仅 `com.google.android.apps.magicportrait`，无界面、不申请任何权限。
