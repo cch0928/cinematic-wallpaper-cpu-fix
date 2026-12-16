@@ -1,10 +1,10 @@
 # Cinematic Wallpaper CPU Fix
 
-一个 libxposed 模块：在 Pixel OS 自定义 ROM上，强制 Google 电影壁纸（`com.google.android.apps.magicportrait`）使用 CPU 生成，绕开无法正确工作的 GPU 路径。
+一个 libxposed 模块：在 Pixel OS 自定义 ROM 上，强制 Google 电影壁纸（`com.google.android.apps.magicportrait`）使用 CPU 生成，绕开无法正确工作的 GPU 路径。
 
 ## 背景
 
-Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生成路径；但实际硬件并非 Pixel 的 Tensor 平台，GPU 调用无法正确完成。应用自带的 CPU 降级判断又因未知原因没有生效，导致生成失败。本模块在 Java 层拦截生成入口，把两个硬件加速开关强制置为 `false`，使 native 代码走 CPU 路径。
+Pixel OS 会让设备呈现为 Pixel，电影壁纸应用因此直接走 GPU 生成路径；但实际硬件并非 Pixel 的 Tensor 平台，GPU delegate 缺少所需的 shader 实现时会在 native 层直接崩溃（SIGSEGV），应用自带的 CPU 降级来不及生效（详见下节）。本模块在 Java 层拦截生成入口，把两个硬件加速开关强制置为 `false`，使 native 代码直接走 CPU 路径，绕开失败的 GPU delegate 流程。
 
 代价是生成速度变慢、更耗电发热，这是 CPU 生成的固有取舍。
 
